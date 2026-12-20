@@ -1,0 +1,16 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Secrets and local env
+.env
+.env.*
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc

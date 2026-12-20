@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Low-carb protein kitchen</title>
+<meta name="claude:search" content="An interactive low-carb, high-protein meal planner with Maharashtrian, Indian and continental dishes. Tick the ingredients you have and it shows matching dishes with recipes, builds a day plan and a 21-day plan with vegetarian Thursdays, and has a guide to foods, macro targets, electrolytes, whey and creatine. App-style layout with a bottom tab bar, food icons and a turmeric and curry-leaf green look.">
+<meta name="theme-color" content="#1e3a2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Low-carb kitchen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#faf7f0,#0f1510);--ink:light-dark(#17231b,#edf2ea);--mute:light-dark(#5a655d,#a3b0a6);
+--card:light-dark(#ffffff,#18221b);--line:light-dark(#e6e0d2,#2a382e);--chip:light-dark(#f1ece0,#212e25);
+--leaf:light-dark(#1e3a2a,#0a160f);--tur:#f4b400;--chil:light-dark(#c8231f,#ff6b5e);
+--veg:#1b8a3a;--nv:#a0341c;
+--t-chicken:light-dark(#ffe1c2,#4a3218);--t-fish:light-dark(#cfeaf0,#173a42);--t-prawns:light-dark(#ffd6cc,#4a2219);--t-egg:light-dark(#fff0b3,#46400f);
+--t-paneer:light-dark(#f4ead8,#3a3324);--t-veg:light-dark(#d6efd3,#1c3a1f);--t-fruit:light-dark(#ffd9e2,#4a1d2a);--t-fat:light-dark(#efe2cf,#3b2e1d);--t-drink:light-dark(#dde8ff,#1f2b4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+h2{font-size:clamp(22px,3vw,30px);font-weight:800}
+h3{font-size:18px;font-weight:600}
+p{margin:.35em 0}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:8px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
+button:hover{border-color:var(--mute)}
+button:disabled{opacity:.45;cursor:default}
+input{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px}
+:focus-visible{outline:3px solid var(--chil);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.muted{color:var(--mute)}.small{font-size:14px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:30;background:var(--leaf);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px/1 Archivo,sans-serif;color:#fff;text-decoration:none;margin-right:auto}
+.brand svg{width:38px;height:38px}
+.tabs{display:flex;gap:4px}
+.tabs a{color:#dbe6dd;padding:10px 14px;border-radius:12px;display:flex;gap:8px;align-items:center;text-decoration:none;font-weight:700}
+.tabs a:hover{background:#ffffff18}
+.tabs a[aria-current=page]{background:var(--tur);color:#1b1608}
+.gear{background:#ffffff14;border-color:#ffffff30;color:#fff;width:44px;padding:0}
+.gear:hover{border-color:#fff}
+
+/* bottom nav (phones) */
+.bnav{display:none;position:fixed;inset:auto 0 0 0;z-index:30;background:var(--card);border-top:1px solid var(--line);grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 20px #0000000f}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 8px;font-size:13px;font-weight:700;color:var(--mute);text-decoration:none;min-height:60px}
+.bnav a span.pill{display:grid;place-items:center;width:56px;height:30px;border-radius:99px}
+.bnav a[aria-current=page]{color:var(--ink)}
+.bnav a[aria-current=page] span.pill{background:var(--tur);color:#1b1608}
+@media(max-width:760px){.tabs{display:none}.bnav{display:grid}body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+
+/* hero */
+.hero{background:var(--tur);color:#1b1608;padding-block:clamp(22px,4vw,44px)}
+.hero p{max-width:60ch;font-size:17px}
+.hero .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.hero .stat{background:#ffffffb8;border-radius:14px;padding:10px 16px;display:flex;align-items:baseline;gap:8px}
+.hero .stat b{font:800 28px/1 Archivo,sans-serif}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.presets button{background:#ffffffd9;border-color:#00000018;color:#1b1608}
+.presets button:hover{background:#fff}
+
+.view{display:none}.view.on{display:block}
+.sec{padding-block:clamp(20px,3vw,36px)}
+.kgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+@media(max-width:960px){.kgrid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.phead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.phead h2{margin-right:auto}
+
+/* ingredients */
+.cat{padding-block:12px;border-top:1px solid var(--line)}
+.cat:first-of-type{border-top:0}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ch .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#17231b}
+.ch h3{font-size:16px;margin-right:auto}
+.ch button{min-height:36px;padding:4px 12px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ing{border-radius:99px;min-height:42px;padding:6px 14px 6px 8px;font-weight:600;background:var(--chip);border-color:transparent}
+.ing svg.i{width:18px;height:18px}
+.ing .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--mute)}
+.ing[aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.ing[aria-pressed=true] .dot{background:var(--tur);color:#1b1608}
+:root[data-theme=dark] .ing[aria-pressed=true],.dk .ing[aria-pressed=true]{background:#2f5a40}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ing[aria-pressed=true]{background:#2f5a40;border-color:#2f5a40}}
+:root[data-theme=dark] .ing[aria-pressed=true]{border-color:#2f5a40}
+.find{width:100%;margin-bottom:6px}
+.hidden{display:none!important}
+
+/* filters */
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
+.seg button{flex:none;border-radius:99px;min-height:42px;padding:6px 14px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.frow input{flex:1 1 200px}
+.tog{border-radius:99px;min-height:42px;font-size:15px}
+.tog .box{width:20px;height:20px;border-radius:6px;border:2px solid var(--mute);display:grid;place-items:center}
+.tog[aria-pressed=true] .box{background:var(--veg);border-color:var(--veg);color:#fff}
+.tog .box svg{width:14px;height:14px;stroke-width:3;opacity:0}
+.tog[aria-pressed=true] .box svg{opacity:1}
+
+/* dish cards */
+.dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+.dish{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.dish.cant{opacity:.82;border-style:dashed}
+.dh{display:flex;gap:12px;align-items:flex-start}
+.art{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;color:#17231b}
+:root[data-theme=dark] .art,:root[data-theme=dark] .ch .ic{color:#f3efe4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .art,:root:not([data-theme=light]) .ch .ic{color:#f3efe4}}
+.art svg.i{width:30px;height:30px;stroke-width:1.6}
+.dh h3{font-size:17px;margin-bottom:4px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.vm{width:16px;height:16px;border:2px solid var(--veg);display:inline-grid;place-items:center;border-radius:3px;flex:none;background:#fff}
+.vm::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--veg)}
+.vm.nv{border-color:var(--nv)}
+.vm.nv::after{width:0;height:0;border-radius:0;background:none;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-bottom:8px solid var(--nv)}
+.mx{display:flex;flex-wrap:wrap;gap:6px}
+.mx span{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--chip);font-variant-numeric:tabular-nums}
+.mx .pp{background:var(--tur);color:#1b1608;font-weight:700}
+.need{display:flex;flex-wrap:wrap;gap:5px}
+.need span{font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid var(--line)}
+.need span.miss{border:1px dashed var(--chil);color:var(--chil)}
+.dish .go{margin-top:auto;width:100%;background:var(--chip);border-color:transparent}
+.dish .go:hover{background:var(--line)}
+.empty{padding:28px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:18px;margin-top:16px}
+.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:25;background:var(--leaf);color:#fff;border:0;border-radius:99px;padding:12px 20px;box-shadow:0 6px 20px #0004;display:none}
+@media(max-width:960px){.fab.show{display:inline-flex}}
+@media(min-width:761px){.fab{bottom:24px}}
+
+/* today */
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin-top:16px}
+.strip button{flex:none;scroll-snap-align:center;width:66px;min-height:78px;flex-direction:column;gap:1px;border-radius:16px;background:#ffffffc4;border-color:#00000014;color:#1b1608;padding:6px 0}
+.strip button small{font-size:13px;font-weight:600}
+.strip button b{font:800 22px/1 Archivo,sans-serif}
+.strip button[aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.strip .vg{font-size:13px;color:var(--veg);font-weight:700}
+.strip button[aria-pressed=true] .vg{color:#9be3ad}
+.tgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:24px;align-items:start}
+@media(max-width:960px){.tgrid{grid-template-columns:minmax(0,1fr)}.sum{position:static}}
+.meal{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:12px}
+.mi{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--chip)}
+.mtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mtop h3{font-size:16px}
+.mtop .when{font-size:14px;color:var(--mute);margin-right:auto}
+.mtop button{min-height:40px;padding:4px 12px;font-size:14px}
+.item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
+.item:first-of-type{border-top:0}
+.item .nm{background:none;border:0;padding:0;min-height:0;font:700 17px/1.3 Karla,sans-serif;text-align:start;justify-content:flex-start;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.item .nm:hover{text-decoration-color:var(--chil)}
+.port{font-size:13px;background:var(--tur);color:#1b1608;padding:1px 8px;border-radius:99px;font-weight:700;white-space:nowrap}
+.sum{position:sticky;top:84px}
+.big{font:800 clamp(36px,5vw,52px)/1 Archivo,sans-serif}
+.bars{display:grid;gap:12px;margin-top:14px}
+.bar2 .lab{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:4px}
+.trk{height:12px;background:var(--chip);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--tur);border-radius:6px}
+.fill.over{background:var(--chil)}
+.fill.good{background:var(--veg)}
+.note{font-size:14px;background:var(--chip);padding:10px 12px;border-radius:12px;margin-top:12px}
+.linkish{background:none;border:0;padding:0;min-height:0;text-decoration:underline;font-weight:700;color:inherit}
+
+/* 21 days */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:start;display:block;font-weight:400;width:100%}
+.dcard.cur{border:2px solid var(--tur)}
+.dcard .dt{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dcard .dt b{font:800 20px/1 Archivo,sans-serif}
+.dcard ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.dcard li{display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.dcard li svg.i{width:18px;height:18px;color:var(--mute);margin-top:2px}
+.vtag{font-size:13px;font-weight:700;color:var(--veg);display:inline-flex;align-items:center;gap:5px}
+
+/* guide */
+.gnav{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-top:16px}
+.gnav a{flex:none;background:#ffffffc4;color:#1b1608;padding:9px 16px;border-radius:99px;text-decoration:none;font-weight:700}
+.gnav a:hover{background:#fff}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.gcard h3{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.gcard ul{margin:6px 0 0;padding-left:20px}
+.gcard li{margin:4px 0}
+.k-ok h3 .ic{background:var(--veg)}.k-mid h3 .ic{background:var(--tur);color:#1b1608}.k-no h3 .ic{background:var(--chil)}
+.gcard h3 .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff}
+.gsec{padding-block:clamp(22px,3vw,36px);border-top:1px solid var(--line)}
+.gsec:first-child{border-top:0}
+.gsec>h2{margin-bottom:6px}
+.gsec>p{max-width:70ch;color:var(--mute);margin-bottom:16px}
+.tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.tstats .gcard b.big{display:block;margin-bottom:6px}
+.tblw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Archivo,sans-serif;font-weight:600;background:var(--chip)}
+td:first-child{font-weight:700}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+footer{padding-block:24px 32px;font-size:14px;color:var(--mute)}
+
+/* dialog */
+dialog{border:0;border-radius:22px;padding:0;width:min(560px,calc(100% - 24px));max-height:88vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0b120dcc}
+.dlg{padding:20px;overflow:auto;max-height:88vh}
+.dlg .x{position:sticky;top:0;float:right;width:44px;padding:0;border-radius:99px;margin:-4px -4px 0 8px}
+.dlg h2{margin-bottom:8px}
+.dlg ol{padding-left:20px}
+.dlg .head{display:flex;gap:14px;align-items:center;margin:4px 0 14px}
+.dlg .art{width:72px;height:72px;border-radius:20px}
+.dlg .art svg.i{width:40px;height:40px}
+.dlg label{display:block;font-weight:700;margin:14px 0 6px}
+.dlg input{width:100%}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:22px 22px 0 0}.dlg{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .35s}dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-chicken" viewBox="0 0 24 24"><path d="M14.5 3.5c3.3 0 6 2.7 6 6 0 3.6-3 6.2-6.6 6.2h-1.6l-3.1 3.1a1.9 1.9 0 1 1-2.7-1.3 1.9 1.9 0 1 1-1.3-2.7l3.1-3.1V10c0-3.6 2.8-6.5 6.2-6.5z"/><path d="M13 8c1-1 2.6-1.2 3.6-.4"/></symbol>
+<symbol id="i-fish" viewBox="0 0 24 24"><path d="M2 7.5l3 4.5-3 4.5"/><path d="M5 12c2.6-3.6 6-5.6 9.6-5.6 3.2 0 5.6 2.2 7.4 5.6-1.8 3.4-4.2 5.6-7.4 5.6C11 17.6 7.6 15.6 5 12z"/><circle cx="17.2" cy="11" r=".9" fill="currentColor"/><path d="M11 9.5c.8 1.6.8 3.4 0 5"/></symbol>
+<symbol id="i-prawns" viewBox="0 0 24 24"><path d="M17 4c-6 .3-10.5 4.3-10.5 9.2a5.3 5.3 0 0 0 9.6 3.1"/><path d="M17 4c2.6 2.4 3 6.4.4 9.6-1.2 1.4-2.6 2-4 2"/><path d="M6.5 13.5 3 16.5M8 16.6l-2.6 3.9M10.8 18.2 10 21.5"/><path d="M17 4l3-1.5M18.6 5.6l3-.4"/></symbol>
+<symbol id="i-egg" viewBox="0 0 24 24"><path d="M12 3c3.6 0 6.6 5.6 6.6 10a6.6 6.6 0 0 1-13.2 0C5.4 8.6 8.4 3 12 3z"/><circle cx="12" cy="13.5" r="2.6"/></symbol>
+<symbol id="i-paneer" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></symbol>
+<symbol id="i-curd" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M6.5 11c.6-2.3 2.8-3.6 5.5-3.6s4.9 1.3 5.5 3.6"/><path d="M12 4v2"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19.5C5 10.5 10.5 4.5 20 4.5c0 9.5-5.5 15.5-14.5 15.5"/><path d="M5 19.5 13 11.5"/></symbol>
+<symbol id="i-fruit" viewBox="0 0 24 24"><path d="M12 7.5c-3.8-2.2-8 0-8 5 0 4.8 3 8.8 5.2 8.8 1 0 1.8-.5 2.8-.5s1.8.5 2.8.5c2.2 0 5.2-4 5.2-8.8 0-5-4.2-7.2-8-5z"/><path d="M12 7.5c0-2.2 1.2-4 3.4-4.5"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c4 4.3 6.2 7.6 6.2 10.6a6.2 6.2 0 0 1-12.4 0C5.8 10.6 8 7.3 12 3z"/><path d="M9.2 14.2a2.9 2.9 0 0 0 2.6 2.7"/></symbol>
+<symbol id="i-shaker" viewBox="0 0 24 24"><path d="M8 3h8v3l2 3v12H6V9l2-3z"/><path d="M6 13h12M8 6h8"/></symbol>
+<symbol id="i-glass" viewBox="0 0 24 24"><path d="M6 4h12l-1.6 16H7.6z"/><path d="M6.8 10h10.4"/></symbol>
+<symbol id="i-soup" viewBox="0 0 24 24"><path d="M3 12h18a9 8 0 0 1-18 0z"/><path d="M9 4c-1 1.5 1 2.5 0 4M13 4c-1 1.5 1 2.5 0 4"/></symbol>
+<symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 6v3M5.6 10.6l1.6 1.6M18.4 10.6l-1.6 1.6M8 21h8"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8 8 0 1 1 9.4 4a6.4 6.4 0 0 0 10.6 10.6z"/></symbol>
+<symbol id="i-basket" viewBox="0 0 24 24"><path d="M3 10h18l-2 10H5z"/><path d="M7.5 10 11 4M16.5 10 13 4M9 14v3M12 14v3M15 14v3"/></symbol>
+<symbol id="i-today" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.8" fill="currentColor"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+<symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8c1.1 1.6 2.3 2.6 4.3 2.6H21M3 17h3.5c1.3 0 2.2-.4 3-1.2M13.5 8.2c.8-.8 1.7-1.2 3-1.2H21M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+<symbol id="i-limit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+<symbol id="i-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></symbol>
+<symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3c4 4.3 6.2 7.6 6.2 10.6a6.2 6.2 0 0 1-12.4 0C5.8 10.6 8 7.3 12 3z"/></symbol>
+<symbol id="i-salt" viewBox="0 0 24 24"><path d="M8 9h8l1 12H7z"/><path d="M8.5 9c0-3 1.5-5.5 3.5-5.5S15.5 6 15.5 9"/><path d="M11 6.2h.01M13 6.2h.01"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+<symbol id="i-plate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></symbol>
+</svg>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#kitchen" aria-label="Low-carb kitchen, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f4b400"/><circle cx="20" cy="20" r="14" fill="#fff8e1"/><circle cx="14.5" cy="16" r="4.2" fill="#c8231f"/><circle cx="24.5" cy="14.5" r="3.6" fill="#2e7d32"/><circle cx="25" cy="24.5" r="4.4" fill="#e8a200"/><path d="M11 24.5c2.5 3 6 4 9 3" stroke="#1e3a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+      <span>Low-carb kitchen</span>
+    </a>
+    <nav class="tabs" aria-label="Main">
+      <a href="#kitchen" data-v="kitchen"><svg class="i"><use href="#i-basket"/></svg>Kitchen</a>
+      <a href="#today" data-v="today"><svg class="i"><use href="#i-today"/></svg>Today</a>
+      <a href="#days" data-v="days"><svg class="i"><use href="#i-grid"/></svg>21 days</a>
+      <a href="#guide" data-v="guide"><svg class="i"><use href="#i-book"/></svg>Guide</a>
+    </nav>
+    <button class="gear" id="gear" type="button" aria-label="Plan settings: start date and weight"><svg class="i"><use href="#i-sliders"/></svg></button>
+  </div>
+</header>
+
+<main>
+<!-- KITCHEN -->
+<section class="view" id="v-kitchen" aria-labelledby="h-kitchen">
+  <div class="hero"><div class="wrap">
+    <h1 id="h-kitchen">What's in your kitchen?</h1>
+    <p>Tap the low-carb ingredients you have at home. Every dish you can cook with them shows up straight away, with a recipe.</p>
+    <div class="stats"><div class="stat"><b id="nIng">0</b><span>ingredients picked</span></div><div class="stat"><b id="nDish">0</b><span>dishes you can cook</span></div></div>
+    <div class="presets" role="group" aria-label="Quick picks">
+      <button type="button" data-preset="home">Typical home kitchen</button>
+      <button type="button" data-preset="veg">Veg kitchen</button>
+      <button type="button" data-preset="all">Everything</button>
+      <button type="button" data-preset="none">Clear all</button>
+    </div>
+  </div></div>
+  <div class="wrap sec">
+    <div class="kgrid">
+      <div class="panel">
+        <div class="phead"><h2>Ingredients</h2></div>
+        <input class="find" type="search" id="ingq" placeholder="Find an ingredient, e.g. palak" aria-label="Find an ingredient">
+        <div id="pantry"></div>
+        <p class="small muted" style="margin-top:10px">Always assumed: salt, haldi, mohri, jeera, curry leaves, green chilli, ginger-garlic, coriander, goda, kanda-lasun and Malvani masala, and 1–2 tsp oil or ghee per dish.</p>
+      </div>
+      <div id="dishes">
+        <div class="phead"><h2 id="dtitle">Dishes</h2></div>
+        <div class="seg" id="fmeal" role="group" aria-label="Filter by meal"></div>
+        <div class="frow">
+          <input type="search" id="q" placeholder="Search dishes" aria-label="Search dishes">
+          <button type="button" class="tog" data-tog="make" id="tMake"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Only what I can cook</button>
+          <button type="button" class="tog" data-tog="veg" id="tVeg"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Veg only</button>
+        </div>
+        <div class="seg" id="fstyle" role="group" aria-label="Filter by style" style="margin-top:8px"></div>
+        <div class="dishes" id="dlist"></div>
+      </div>
+    </div>
+  </div>
+  <button class="fab" id="fab" type="button"><svg class="i"><use href="#i-down"/></svg><span id="fabt">See dishes</span></button>
+</section>
+
+<!-- TODAY -->
+<section class="view" id="v-today" aria-labelledby="h-today">
+  <div class="hero"><div class="wrap">
+    <h1 id="h-today">Your day plan</h1>
+    <p id="todaySub"></p>
+    <div class="strip" id="strip" role="group" aria-label="Pick a day"></div>
+  </div></div>
+  <div class="wrap sec">
+    <div class="tgrid">
+      <div id="meals"></div>
+      <aside class="panel sum" aria-label="Day totals">
+        <h3>Day totals</h3>
+        <div class="big" id="pBig"></div>
+        <div class="muted small" id="pSub"></div>
+        <div class="bars" id="bars"></div>
+        <div id="sumNote"></div>
+        <p class="small muted" style="margin-top:12px">Main dishes are scaled up (×1.5, ×2…) so the day reaches your protein target. Figures are rough estimates.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 21 DAYS -->
+<section class="view" id="v-days" aria-labelledby="h-days">
+  <div class="hero"><div class="wrap">
+    <h1 id="h-days">21-day plan</h1>
+    <p>Built from the ingredients you picked. Thursdays are vegetarian (no eggs, chicken or fish) and dishes rotate so you don't eat the same thing two days running. Tap a day to open it.</p>
+  </div></div>
+  <div class="wrap sec"><div class="dgrid" id="dgrid"></div></div>
+</section>
+
+<!-- GUIDE -->
+<section class="view" id="v-guide" aria-labelledby="h-guide">
+  <div class="hero"><div class="wrap">
+    <h1 id="h-guide">Guide</h1>
+    <p>What to eat, how much, and how to stay well for the next three weeks.</p>
+    <nav class="gnav" aria-label="Guide sections"><a href="#g-foods" data-g>Eat, limit, avoid</a><a href="#g-targets" data-g>Your targets</a><a href="#g-micros" data-g>Vitamins and electrolytes</a><a href="#g-supps" data-g>Whey and creatine</a><a href="#g-safe" data-g>Safety</a></nav>
+  </div></div>
+  <div class="wrap">
+    <div class="gsec" id="g-foods">
+      <h2>Eat, limit, avoid</h2>
+      <p>Aim for about 30–60 g of carbs a day, plenty of protein and moderate fat. Fat is not zero on purpose: with carbs this low it keeps you full and helps you absorb vitamins A, D, E and K.</p>
+      <div class="cols3">
+        <div class="gcard k-ok"><h3><span class="ic"><svg class="i"><use href="#i-ok"/></svg></span>Eat freely</h3><ul>
+          <li>Chicken breast, fish (surmai, pomfret, bangda, rawas), prawns</li><li>Eggs and egg whites</li><li>Paneer (low-fat if you can), hung curd, taak</li><li>Palak, methi, lettuce</li><li>Kobi, phulkobi, broccoli, shimla mirch, kakdi, mushroom</li><li>Dudhi, ghosale, padwal, karela, bhindi, vangi, french beans</li><li>Lemon, kokum, all masalas, green chutney</li><li>Water, black coffee, green tea, nimbu pani without sugar</li></ul></div>
+        <div class="gcard k-mid"><h3><span class="ic"><svg class="i"><use href="#i-limit"/></svg></span>Small portions</h3><ul>
+          <li>Peanuts, almonds, walnuts: about 20–25 g a day</li><li>Chia, flax, pumpkin seeds, til: 1 tbsp</li><li>Coconut and ghee: for cooking and flavour</li><li>Tomato and onion: as a masala base</li><li>One fruit a day: peru, strawberries, papaya, watermelon, kiwi, half an apple, avocado</li><li>Milk: a splash in tea or coffee</li><li>Soya chunks and tofu: good protein, a little more carbs</li><li>Coconut water: half a glass on heavy training days</li></ul></div>
+        <div class="gcard k-no"><h3><span class="ic"><svg class="i"><use href="#i-no"/></svg></span>Avoid for 3 weeks</h3><ul>
+          <li>Rice, chapati, bhakri, pav, bread, maida</li><li>Poha, upma rava, sabudana, oats</li><li>Potato, sweet potato, corn, green peas</li><li>Dals, besan, chana, sprouts</li><li>Sugar, gul, honey, sweets, mithai</li><li>Banana, mango, chikoo, grapes, sitaphal, fruit juice</li><li>Deep-fried farsan, chips, biscuits, namkeen</li><li>Soft drinks, packaged juice, alcohol</li></ul></div>
+      </div>
+    </div>
+    <div class="gsec" id="g-targets">
+      <h2>Your daily targets</h2>
+      <p>A rough starting point for fat loss while training. Weigh yourself at the same time each morning. If you lose more than about 1 kg a week after the first week, eat a little more; if nothing moves for 10 days, eat a little less.</p>
+      <label for="w2" style="font-weight:700">Your weight in kg</label><br>
+      <input type="number" id="w2" min="35" max="200" step="1" inputmode="numeric" style="width:140px;margin-top:6px">
+      <div class="tstats" id="tstats"></div>
+      <p class="small muted" style="margin-top:12px">Protein 2 g per kg, carbs about 50 g, calories about 22 per kg, fat makes up the rest. Expect a 1–2 kg drop in week one that is mostly water.</p>
+    </div>
+    <div class="gsec" id="g-micros">
+      <h2>Vitamins, minerals and electrolytes</h2>
+      <p>Cutting carbs flushes out water and salts. Days 2–5 can bring headache, tiredness or cramps (often called keto flu). These three habits fix most of it.</p>
+      <div class="cols3" style="margin-bottom:18px">
+        <div class="gcard"><h3><span class="ic" style="background:#2b7bb9"><svg class="i"><use href="#i-water"/></svg></span>Water</h3><p>3–4 litres a day, more on gym days. Sip through the day.</p></div>
+        <div class="gcard"><h3><span class="ic" style="background:#6b6f76"><svg class="i"><use href="#i-salt"/></svg></span>Salt</h3><p>Don't cut it. Have nimbu pani with a pinch of sendha namak, or a cup of clear soup, once or twice a day.</p></div>
+        <div class="gcard"><h3><span class="ic" style="background:#7a4fb5"><svg class="i"><use href="#i-bolt"/></svg></span>Potassium and magnesium</h3><p>Palak, methi, mushroom, avocado, curd, pumpkin seeds and almonds daily. Half a glass of coconut water on heavy days.</p></div>
+      </div>
+      <div class="tblw"><table class="stack">
+        <thead><tr><th>Nutrient</th><th>Best sources here</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td>Sodium</td><td>Salt, nimbu pani with sendha namak, clear chicken soup, taak</td><td>Lost fast on low carb; low levels cause headaches and weakness</td></tr>
+          <tr><td>Potassium</td><td>Palak, mushroom, avocado, curd, tomato, a little coconut water</td><td>Muscle contraction, prevents cramps</td></tr>
+          <tr><td>Magnesium</td><td>Pumpkin seeds, almonds, palak</td><td>Sleep, cramps, energy</td></tr>
+          <tr><td>Calcium</td><td>Paneer, curd, taak, til</td><td>Bones, muscle function</td></tr>
+          <tr><td>Iron</td><td>Palak, methi, eggs, chicken, til; add lemon to absorb more</td><td>Energy and stamina in training</td></tr>
+          <tr><td>Vitamin C</td><td>Peru, lemon, shimla mirch, strawberries, kiwi</td><td>Immunity, helps absorb iron</td></tr>
+          <tr><td>Omega-3</td><td>Bangda, surmai, walnuts, flax, chia</td><td>Joints, heart, recovery</td></tr>
+          <tr><td>Vitamin B12</td><td>Eggs, fish, chicken, paneer, curd</td><td>Energy and nerves</td></tr>
+          <tr><td>Vitamin D</td><td>15–20 minutes of morning sun, egg yolk, fish</td><td>Bones and muscle strength; many Indians run low</td></tr>
+          <tr><td>Fibre</td><td>All vegetables, chia, flax, peru</td><td>Prevents the constipation low-carb diets often cause</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="gsec" id="g-supps">
+      <h2>Whey and creatine</h2>
+      <p>Food comes first. These help you reach your protein target and train harder. Pick brands with third-party testing.</p>
+      <div class="cols3">
+        <div class="gcard"><h3><span class="ic" style="background:#1e3a2a"><svg class="i"><use href="#i-shaker"/></svg></span>Whey protein</h3>
+          <p><b>How much:</b> 1 scoop (about 24 g protein) a day, 2 at most, only when meals fall short.</p><p><b>When:</b> after a workout, or as a quick breakfast.</p><p><b>Choose:</b> whey isolate, unflavoured or low-sugar, under 3 g carbs a scoop. Mix with water.</p></div>
+        <div class="gcard"><h3><span class="ic" style="background:#1e3a2a"><svg class="i"><use href="#i-dumbbell"/></svg></span>Creatine monohydrate</h3>
+          <p><b>How much:</b> 3–5 g every day, gym day or not. No loading phase.</p><p><b>When:</b> any time; easiest in your whey shake or a glass of water.</p><p><b>Know:</b> it pulls water into muscle, so the scale may show 1–2 kg more. That is not fat. Drink an extra half litre a day.</p></div>
+        <div class="gcard"><h3><span class="ic" style="background:#1e3a2a"><svg class="i"><use href="#i-plate"/></svg></span>Only if needed</h3>
+          <p><b>Vitamin D3:</b> if a blood test shows you are low.</p><p><b>Omega-3 fish oil:</b> if you eat fish less than twice a week.</p><p><b>Magnesium glycinate:</b> at night if cramps or poor sleep continue.</p><p><b>Multivitamin:</b> a basic one is fine if your vegetable intake is low.</p></div>
+      </div>
+    </div>
+    <div class="gsec" id="g-safe">
+      <h2>Safety</h2>
+      <p style="color:inherit">This is general guidance, not medical advice. If you have diabetes, blood pressure problems, kidney or liver disease, thyroid issues, are pregnant, or take regular medicine, talk to a doctor before cutting carbs this far or starting creatine, as doses may need adjusting. Stop and get help if you feel faint, have chest pain or a racing heart.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Low-carb kitchen · rough nutrition estimates per serving · your picks are saved on this device only.</div></footer>
+
+<nav class="bnav" aria-label="Main">
+  <a href="#kitchen" data-v="kitchen"><span class="pill"><svg class="i"><use href="#i-basket"/></svg></span>Kitchen</a>
+  <a href="#today" data-v="today"><span class="pill"><svg class="i"><use href="#i-today"/></svg></span>Today</a>
+  <a href="#days" data-v="days"><span class="pill"><svg class="i"><use href="#i-grid"/></svg></span>21 days</a>
+  <a href="#guide" data-v="guide"><span class="pill"><svg class="i"><use href="#i-book"/></svg></span>Guide</a>
+</nav>
+
+<dialog id="dlg" aria-labelledby="dlgT"><div class="dlg" id="dlgB"></div></dialog>
+
+<script>
+{
+const CATS=[['p','Protein','chicken','--t-chicken'],['d','Dairy','curd','--t-paneer'],['v','Vegetables','leaf','--t-veg'],['f','Fruit','fruit','--t-fruit'],['s','Fats, nuts and seeds','drop','--t-fat'],['x','Supplements and extras','shaker','--t-drink']];
+const ING=[
+['chicken','Chicken','p'],['fish','Fish (surmai, pomfret, bangda)','p'],['prawns','Prawns (kolambi)','p'],['egg','Whole eggs','p'],['eggwhite','Egg whites','p'],['soya','Soya chunks','p'],['tofu','Tofu','p'],
+['paneer','Paneer','d'],['curd','Curd / hung curd','d'],['buttermilk','Taak (buttermilk)','d'],['milk','Milk','d'],
+['spinach','Palak','v'],['methi','Methi','v'],['cabbage','Kobi (cabbage)','v'],['cauliflower','Phulkobi','v'],['broccoli','Broccoli','v'],['capsicum','Shimla mirch','v'],['mushroom','Mushroom','v'],['cucumber','Kakdi','v'],['tomato','Tomato','v'],['onion','Kanda (onion)','v'],['lettuce','Lettuce','v'],['zucchini','Zucchini','v'],['bhindi','Bhindi','v'],['brinjal','Vangi (brinjal)','v'],['dudhi','Dudhi','v'],['ridgegourd','Ghosale','v'],['karela','Karela','v'],['beans','French beans','v'],
+['guava','Peru (guava)','f'],['strawberry','Strawberries','f'],['papaya','Papaya','f'],['watermelon','Watermelon','f'],['kiwi','Kiwi','f'],['avocado','Avocado','f'],['apple','Apple','f'],['lemon','Lemon','f'],
+['coconut','Coconut','s'],['peanut','Peanuts','s'],['almond','Almonds','s'],['walnut','Walnuts','s'],['chia','Chia seeds','s'],['flax','Flax seeds','s'],['pumpkinseed','Pumpkin seeds','s'],['sesame','Til (sesame)','s'],['oliveoil','Olive oil','s'],
+['whey','Whey protein','x'],['kokum','Kokum','x']];
+const ICON={chicken:'chicken',fish:'fish',prawns:'prawns',egg:'egg',eggwhite:'egg',soya:'paneer',tofu:'paneer',paneer:'paneer',curd:'curd',buttermilk:'glass',milk:'glass',whey:'shaker',kokum:'glass'};
+const CATOF=Object.fromEntries(ING.map(i=>[i[0],i[2]]));
+const CATICON=Object.fromEntries(CATS.map(c=>[c[0],[c[2],c[3]]]));
+const ingIcon=id=>ICON[id]||CATICON[CATOF[id]][0];
+const NAME=Object.fromEntries(ING.map(i=>[i[0],i[1]]));
+const NV=new Set(['chicken','fish','prawns','egg','eggwhite']);
+const HOME=['chicken','fish','egg','eggwhite','paneer','curd','buttermilk','milk','spinach','methi','cabbage','cauliflower','capsicum','cucumber','tomato','onion','bhindi','brinjal','dudhi','beans','guava','papaya','watermelon','lemon','coconut','peanut','almond','flax','sesame','whey','kokum'];
+const STY={M:'Maharashtrian',I:'Indian',C:'Continental'};
+const SLOT={B:'Breakfast',S:'Snack',L:'Lunch',U:'Supper',D:'Dinner'};
+const WHEN={B:'8–9 am',S:'11 am',L:'1–2 pm',U:'5–6 pm, around the gym',D:'8–9 pm'};
+const SICON={B:'sunrise',S:'fruit',L:'sun',U:'dumbbell',D:'moon'};
+const ORDER=['B','S','L','U','D'];
+const d=(n,m,s,need,opt,p,c,f,how,side)=>({n,m,s,need:need.split(' '),opt:opt?opt.split(' '):[],p,c,f,k:Math.round(p*4+c*4+f*9),how,side:!!side});
+const DISH=[
+d('Kanda-tomato egg bhurji','BD','M','egg onion tomato','',20,6,15,'3 eggs, or 2 eggs and 2 whites. Temper mohri, jeera and curry leaves in 1 tsp oil, soften onion and green chilli, add tomato and haldi, then scramble in the eggs. Finish with coriander.'),
+d('Palak masala omelette','B','I','egg spinach onion','',19,4,14,'Whisk 3 eggs with chopped palak, onion, chilli, salt and a pinch of garam masala. Cook on a non-stick tava in 1 tsp oil, fold and serve.'),
+d('Egg-white veggie omelette','B','C','eggwhite capsicum mushroom','',22,5,3,'5–6 egg whites with sautéed mushroom and shimla mirch, pepper and oregano. The leanest breakfast in the list.'),
+d('Paneer bhurji','BD','I','paneer onion tomato','capsicum',20,7,20,'Crumble 100 g paneer. Sauté onion, chilli, tomato and shimla mirch with haldi and pav bhaji masala, fold in the paneer and heat through.'),
+d('Phulkobi poha with paneer','B','M','cauliflower paneer peanut','onion lemon',16,10,16,'Pulse cauliflower to rice-sized bits. Temper mohri, curry leaves, a few peanuts, onion and haldi, add cauliflower and paneer cubes, steam 4 minutes, finish with lemon and coriander. Tastes like kanda poha.'),
+d('Upvas-style paneer khichdi','B','M','paneer peanut','cucumber',20,6,22,'Cube 100 g paneer. Temper jeera and green chilli in ghee, add paneer and crushed roasted peanuts, salt and lemon. The sabudana khichdi flavour without the sabudana.'),
+d('Hung curd berry bowl','BS','C','curd strawberry chia','',15,14,6,'200 g hung curd topped with a handful of strawberries and 1 tsp chia. No honey.'),
+d('Tofu bhurji','BD','I','tofu onion capsicum','tomato',18,6,10,'Crumble 150 g firm tofu and cook like egg bhurji with haldi, onion, shimla mirch and a pinch of kala namak for an eggy taste.'),
+d('Whey coffee smoothie','BU','C','whey','milk almond',26,4,3,'1 scoop whey, a shot of black coffee or cold coffee, ice and water. Add a splash of milk or 4 almonds if you like.'),
+d('Veg egg muffins','BS','C','egg spinach capsicum','onion',14,3,10,'Whisk 3 eggs with chopped palak and shimla mirch, pour into a greased muffin tray or katori and bake or steam 15 minutes. Make a batch for 2 days.'),
+d('Boiled eggs with kakdi','BS','I','egg cucumber','',13,3,10,'2 boiled eggs with sliced kakdi, chaat masala, pepper and lemon.'),
+d('Chicken kheema omelette','B','I','egg chicken','onion',30,3,16,'Cook 60 g chicken kheema with onion and masala, then pour 2 whisked eggs over it and set like a thick omelette.'),
+d('Avocado egg bowl','BS','C','avocado egg','lemon',15,5,22,'Half an avocado, mashed with lemon, salt and chilli flakes, with 2 boiled or fried eggs.'),
+d('Kolhapuri chicken sukka','LD','M','chicken onion coconut','',32,6,14,'150 g chicken. Roast onion and dry coconut till dark, grind with Kolhapuri masala, then cook the chicken in it until dry and coated.'),
+d('Tambda rassa chicken','LD','M','chicken onion tomato','coconut',30,7,12,'Fiery thin red gravy: onion-coconut masala, Kolhapuri masala and tomato, simmered with 150 g chicken. Drink the rassa as soup instead of eating it with bhakri.'),
+d('Pandhra rassa chicken','LD','M','chicken coconut sesame','',30,5,16,'White Kolhapuri rassa: chicken stock with fresh coconut and til paste, whole spices and ginger-garlic. Have it with the chicken pieces.'),
+d('Tandoori chicken tikka','SLUD','I','chicken curd lemon','',35,4,7,'Marinate 150 g chicken in hung curd, lemon, ginger-garlic and tandoori masala for 1 hour. Grill, air-fry or tava-roast with a little oil.'),
+d('Palak chicken','LD','I','chicken spinach onion tomato','',33,7,10,'Blanch and purée palak. Cook onion-tomato masala, add chicken, then the palak purée, and simmer 10 minutes.'),
+d('Methi chicken','LD','I','chicken methi onion curd','',33,6,10,'Cook chicken in onion masala, add chopped methi and a spoon of whisked curd, and cook till the methi is soft.'),
+d('Chicken kadhai','LD','I','chicken capsicum onion tomato','',32,8,11,'Chicken cooked in tomato-onion masala with chunky shimla mirch and freshly crushed kadhai masala.'),
+d('Chicken clear soup','UD','C','chicken','cabbage mushroom',20,3,4,'Boil 100 g chicken with ginger, garlic and pepper, shred, add shredded kobi or mushroom. Good for salt and fluids on keto-flu days.'),
+d('Grilled chicken salad','LD','C','chicken lettuce cucumber tomato','oliveoil lemon',33,7,10,'150 g grilled chicken on lettuce, kakdi and tomato with olive oil, lemon, salt and pepper.'),
+d('Chicken lettuce wraps','LUD','C','chicken lettuce capsicum','',28,5,8,'Stir-fry chicken mince with garlic, shimla mirch and a dash of soy sauce, and spoon into lettuce cups.'),
+d('Chicken zucchini noodles','LD','C','chicken zucchini','',32,7,10,'Spiralise or peel zucchini into ribbons, toss with garlic, chilli flakes and sliced grilled chicken.'),
+d('Malvani fish curry','LD','M','fish coconut onion','kokum',28,6,14,'Surmai or bangda in a roasted coconut, onion and Malvani masala gravy, soured with kokum. Have it as soup with the fish.'),
+d('Surmai tava fry, no rava','SLUD','M','fish lemon','',30,2,9,'Marinate fish in haldi, chilli, ginger-garlic and lemon. Skip the rava coating and shallow-fry on a hot tava in 1 tsp oil.'),
+d('Kolambi sukka','LD','M','prawns onion coconut','',26,6,10,'Prawns tossed with onion, dry coconut and Malvani masala until dry and spicy.'),
+d('Prawns masala','LD','M','prawns onion tomato','',25,7,8,'Konkani-style prawns in a thick onion-tomato masala with kokum or lemon.'),
+d('Green masala steamed fish','LD','M','fish coconut','lemon',28,4,10,'Coat pomfret or surmai in green chutney made with coriander, coconut, chilli and lemon. Steam in a covered pan for 12 minutes.'),
+d('Lemon garlic fish with broccoli','LD','C','fish broccoli lemon','',30,7,9,'Pan-sear fish with garlic, pepper and lemon. Serve with sautéed broccoli.'),
+d('Anda rassa (egg curry)','LD','M','egg onion tomato coconut','',19,8,17,'Boiled eggs in a Maharashtrian onion-coconut gravy with kanda-lasun masala.'),
+d('Egg and veg salad','LUD','C','egg lettuce cucumber','tomato',15,6,11,'2–3 boiled eggs over lettuce and kakdi, with mustard, lemon and pepper.'),
+d('Paneer tikka','SLUD','I','paneer curd capsicum onion','',22,8,22,'Marinate 100 g paneer with onion and shimla mirch in hung curd and tikka masala. Grill or tava-roast.'),
+d('Palak paneer','LD','I','paneer spinach onion','',20,8,21,'Palak purée cooked with onion, garlic and green chilli, with 100 g paneer cubes. No cream.'),
+d('Paneer kadhai','LD','I','paneer capsicum onion tomato','',20,9,21,'Paneer and shimla mirch in tomato-onion masala with kadhai masala.'),
+d('Paneer Greek-style salad','LUD','C','paneer cucumber tomato lettuce','oliveoil lemon',19,8,20,'Lettuce, kakdi and tomato with paneer cubes in place of feta, olive oil, lemon and oregano.'),
+d('Mushroom paneer stir-fry','LD','C','paneer mushroom capsicum','',21,7,20,'Toss paneer, mushroom and shimla mirch on high heat with garlic, pepper and a splash of soy sauce.'),
+d('Soya chunk sukka','LD','M','soya onion','coconut',26,16,4,'Soak 50 g soya chunks, squeeze, and cook in onion and kanda-lasun masala until dry. A good veg protein for Thursdays.'),
+d('Tofu broccoli stir-fry','LD','C','tofu broccoli capsicum','',20,8,11,'Pan-fry tofu cubes till golden, then toss with broccoli, shimla mirch, garlic and chilli.'),
+d('Bharli vangi, light','LD','M','brinjal peanut coconut onion','',5,10,12,'Small brinjals stuffed with a peanut, coconut and goda masala paste, cooked covered with a little water.',1),
+d('Methichi lasun bhaji','LD','M','methi','',3,5,5,'Methi sautéed with lots of garlic and green chilli.',1),
+d('Kobichi bhaji with peanuts','LD','M','cabbage peanut','',4,8,7,'Shredded kobi with a mohri and haldi tadka and a spoon of crushed peanuts.',1),
+d('Bhindi fry','LD','I','bhindi onion','',3,8,5,'Bhindi sautéed with onion, haldi, chilli and amchur until crisp.',1),
+d('Dudhi bhaji','LD','M','dudhi','',2,6,4,'Dudhi cubes with jeera, green chilli and a little coconut.',1),
+d('Ghosalyachi bhaji','LD','M','ridgegourd','',2,6,4,'Ghosale cooked with mohri, haldi and a spoon of crushed peanuts.',1),
+d('Jeera cauliflower rice','LD','I','cauliflower','',3,6,4,'Pulse cauliflower to grains and stir-fry with jeera and ghee. Use it in place of rice with any rassa or curry.',1),
+d('Kakdi koshimbir','LD','M','cucumber curd peanut','',5,7,5,'Grated kakdi with curd, crushed peanuts, green chilli and salt.',1),
+d('Masala taak','SLUD','M','buttermilk','',3,5,2,'Thin taak with roasted jeera, ginger, coriander and salt. Good for digestion and electrolytes.',1),
+d('Tomato saar, no gul','UD','M','tomato coconut','',2,8,5,'Tomato and coconut saar with a jeera and curry leaf tadka. Leave out the jaggery.',1),
+d('Palak soup, no cream','UD','C','spinach onion','milk',4,6,3,'Blanched palak blended with sautéed onion and garlic, pepper, and a splash of milk if you like.',1),
+d('Mushroom masala','LD','I','mushroom onion tomato','',5,8,6,'Mushrooms in a quick onion-tomato masala.',1),
+d('Sautéed broccoli and beans','LD','C','broccoli beans','',4,9,5,'Blanched broccoli and french beans tossed with garlic, chilli flakes and lemon.',1),
+d('Solkadhi, small glass','LD','M','coconut','kokum',1,4,8,'Kokum and coconut milk with garlic and green chilli. Keep it to one small glass with fish.',1),
+d('Karela fry','LD','M','karela onion','',2,7,5,'Thin karela slices salted, squeezed and pan-fried with onion and masala.',1),
+d('Masala peanuts (25 g)','S','M','peanut','',7,4,12,'25 g roasted peanuts with chaat masala and lemon. Measure them: they are easy to overeat.'),
+d('Almond and walnut handful','S','I','almond walnut','',5,4,14,'About 8 almonds and 2 walnuts.'),
+d('Peru with chaat masala','S','I','guava','',3,14,1,'One medium guava with chaat masala and chilli powder.'),
+d('Paneer chaat cubes','SU','I','paneer','cucumber onion',14,3,15,'75 g paneer cubes with onion, kakdi, chaat masala and lemon.'),
+d('Egg chaat','SU','I','egg onion','',13,3,10,'2 boiled eggs, halved, with onion, chilli, chaat masala and lemon.'),
+d('Post-workout whey shake','U','C','whey','',24,3,2,'1 scoop whey in water within an hour of training, with your daily 3–5 g creatine.'),
+d('Seed mix','S','C','pumpkinseed flax','',7,3,11,'1 tbsp pumpkin seeds and 1 tbsp roasted flax with a pinch of salt.'),
+d('Papaya bowl (150 g)','S','I','papaya','',1,16,0,'150 g papaya with lemon and black salt. Your fruit for the day.'),
+d('Watermelon cup (200 g)','S','I','watermelon','',1,15,0,'200 g watermelon. Your fruit for the day.'),
+d('Kiwi with hung curd','S','C','kiwi curd','',12,15,4,'One kiwi sliced over 150 g hung curd.'),
+d('Half apple with peanuts','S','I','apple peanut','',4,14,8,'Half an apple with 15 g peanuts.'),
+d('Nimbu pani with sendha namak','SU','M','lemon','',0,2,0,'Lemon, water and a pinch of sendha namak. No sugar. Drink one or two a day, mainly in the first week.',1),
+d('Curd with flax','S','I','curd flax','',8,6,6,'150 g curd with 1 tbsp roasted flax and a pinch of salt.')
+];
+DISH.forEach((x,i)=>{x.id=i;
+  const main=x.need.find(i=>ICON[i]&&i!=='kokum');
+  const soup=/soup|saar|rassa|curry/i.test(x.n);
+  const drink=/taak|nimbu|solkadhi|smoothie|shake/i.test(x.n);
+  x.icon=drink?(x.need.includes('whey')?'shaker':'glass'):soup&&!main?'soup':main?ICON[main]:CATICON[CATOF[x.need[0]]][0];
+  const tint={chicken:'--t-chicken',fish:'--t-fish',prawns:'--t-prawns',egg:'--t-egg',paneer:'--t-paneer',curd:'--t-paneer',leaf:'--t-veg',fruit:'--t-fruit',drop:'--t-fat',shaker:'--t-drink',glass:'--t-drink',soup:'--t-veg'};
+  x.tint=tint[x.icon]||'--t-veg';
+});
+
+const KEY='lcpk1';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+const hot=window.claude?.hot;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=t=>t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+const parse=s=>{const[a,b,c]=(s||'').split('-').map(Number);return a?new Date(a,b-1,c):new Date()};
+const init=()=>Object.assign({have:HOME,start:ymd(new Date()),day:0,w:75,shuf:{},meal:'all',style:'all',veg:false,make:true,q:''},S||{});
+S=init();
+if(hot?.data&&hot.data.have)S=Object.assign(S,hot.data);
+let have=new Set(S.have);
+const save=()=>{S.have=[...have];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+hot?.snapshot?.(()=>({...S,have:[...have]}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const $=id=>document.getElementById(id);
+const ic=(n,cls='i')=>`<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const isVeg=x=>!x.need.some(i=>NV.has(i));
+const can=x=>x.need.every(i=>have.has(i));
+const miss=x=>x.need.filter(i=>!have.has(i));
+const vm=x=>`<span class="vm${isVeg(x)?'':' nv'}" role="img" aria-label="${isVeg(x)?'Veg':'Non-veg'}"></span>`;
+const fmt=(dt,o)=>dt.toLocaleDateString(undefined,o||{weekday:'short',day:'numeric',month:'short'});
+
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function targets(){const w=Math.max(35,Math.min(200,+S.w||75));const k=Math.round(w*22/10)*10,p=Math.round(w*2),c=50,f=Math.max(30,Math.round((k-p*4-c*4)/9));return{w,k,p,c,f}}
+
+function buildPlan(){
+  const out=[];const recent=[];const st=parse(S.start);
+  for(let i=0;i<21;i++){
+    const dt=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i);
+    const veg=dt.getDay()===4;const used=new Set();const day={i,dt,veg,slots:{}};
+    const prev=new Set(recent.flat());
+    const pick=(slot,side,part)=>{
+      const pool=DISH.filter(x=>x.m.includes(slot)&&can(x)&&(!veg||isVeg(x))&&(side===null||x.side===side));
+      if(!pool.length)return null;
+      let c=pool.filter(x=>!used.has(x.n)&&!prev.has(x.n));
+      if(!c.length)c=pool.filter(x=>!used.has(x.n));
+      if(!c.length)c=pool;
+      const r=rng((i+1)*977+slot.charCodeAt(0)*31+part*7+(S.shuf[i+slot]||0)*131+have.size*3)();
+      const x=c[Math.floor(r*c.length)];used.add(x.n);return x;
+    };
+    for(const s of ORDER){
+      if(s==='L'||s==='D')day.slots[s]=[pick(s,false,1),pick(s,true,2)].filter(Boolean);
+      else if(s==='B'){const a=pick(s,false,1);day.slots[s]=a?[a]:[]}
+      else{const a=pick(s,null,1);day.slots[s]=a?[a]:[]}
+    }
+    recent.push([...used]);if(recent.length>2)recent.shift();
+    out.push(day);
+  }
+  return out;
+}
+function scaled(day){
+  const t=targets();let fix=0,mp=0;
+  const isMain=(s,x)=>'BLD'.includes(s)&&!x.side;
+  ORDER.forEach(s=>day.slots[s].forEach(x=>isMain(s,x)?mp+=x.p:fix+=x.p));
+  const sc=mp?Math.max(1,Math.min(2.5,Math.round((t.p-fix)/mp*4)/4)):1;
+  const slots={};const tot={p:0,c:0,f:0,k:0};
+  ORDER.forEach(s=>{slots[s]=day.slots[s].map(x=>{const m=isMain(s,x)?sc:1;const y={...x,p:Math.round(x.p*m),c:Math.round(x.c*m),f:Math.round(x.f*m),k:Math.round(x.k*m),mul:m};tot.p+=y.p;tot.c+=y.c;tot.f+=y.f;tot.k+=y.k;return y})});
+  return{slots,tot,t};
+}
+
+/* ---------- kitchen ---------- */
+function renderPantry(){
+  const q=($('ingq').value||'').trim().toLowerCase();
+  $('pantry').innerHTML=CATS.map(([c,l,icn,tv])=>{
+    const items=ING.filter(i=>i[2]===c&&(!q||i[1].toLowerCase().includes(q)));
+    if(!items.length)return '';
+    const all=ING.filter(i=>i[2]===c);const n=all.filter(i=>have.has(i[0])).length;
+    return `<div class="cat"><div class="ch"><span class="ic" style="background:var(${tv})">${ic(icn)}</span><h3>${l} <span class="muted small">${n}/${all.length}</span></h3><button type="button" data-cat="${c}">${n===all.length?'None':'All'}</button></div>
+    <div class="chips">${items.map(i=>`<button type="button" class="ing" data-i="${i[0]}" aria-pressed="${have.has(i[0])}"><span class="dot">${have.has(i[0])?ic('check'):ic(ingIcon(i[0]))}</span>${esc(i[1])}</button>`).join('')}</div></div>`;
+  }).join('')||`<div class="empty">No ingredient matches "${esc(q)}".</div>`;
+  $('nIng').textContent=have.size;
+}
+function renderFilters(){
+  $('fmeal').innerHTML=[['all','All meals','plate'],...ORDER.map(s=>[s,SLOT[s],SICON[s]])].map(([k,l,icn])=>`<button type="button" data-meal="${k}" aria-pressed="${S.meal===k}">${ic(icn)}${l}</button>`).join('');
+  $('fstyle').innerHTML=[['all','All styles'],...Object.entries(STY)].map(([k,l])=>`<button type="button" data-style="${k}" aria-pressed="${S.style===k}">${l}</button>`).join('');
+  $('tMake').setAttribute('aria-pressed',S.make);$('tVeg').setAttribute('aria-pressed',S.veg);
+}
+function filtered(){
+  const q=S.q.trim().toLowerCase();
+  return DISH.filter(x=>(S.meal==='all'||x.m.includes(S.meal))&&(S.style==='all'||x.s===S.style)&&(!S.veg||isVeg(x))&&(!S.make||can(x))&&(!q||(x.n+' '+x.need.concat(x.opt).map(i=>NAME[i]).join(' ')).toLowerCase().includes(q)))
+   .sort((a,b)=>miss(a).length-miss(b).length||a.side-b.side||b.p-a.p);
+}
+function card(x){
+  const ms=miss(x);
+  return `<article class="dish${ms.length?' cant':''}">
+  <div class="dh"><div class="art" style="background:var(${x.tint})">${ic(x.icon)}</div>
+  <div><h3>${esc(x.n)}</h3><div class="meta">${vm(x)}<span>${STY[x.s]}</span>·<span>${x.m.split('').map(s=>SLOT[s]).join(', ')}</span>${x.side?'·<span>side</span>':''}</div></div></div>
+  <div class="mx"><span class="pp">${x.p} g protein</span><span>${x.c} g carbs</span><span>${x.f} g fat</span><span>${x.k} kcal</span></div>
+  <div class="need">${x.need.map(i=>`<span class="${have.has(i)?'':'miss'}">${have.has(i)?'':'Need '}${esc(NAME[i])}</span>`).join('')}</div>
+  <button type="button" class="go" data-dish="${x.id}">${ic('book')}View recipe</button></article>`;
+}
+function renderDishes(){
+  const xs=filtered();const n=DISH.filter(can).length;
+  $('nDish').textContent=n;
+  $('dtitle').textContent=S.make?`${xs.length} dishes you can cook`:`${xs.length} dishes`;
+  $('fabt').textContent=`See ${n} dishes`;
+  $('dlist').innerHTML=xs.length?xs.map(card).join(''):'';
+  if(!xs.length)$('dlist').innerHTML=`<div class="empty" style="grid-column:1/-1">${have.size?'No dishes match these filters.':'Pick a few ingredients to see dishes.'} ${S.make?'Turn off "Only what I can cook" to see dishes that need one or two more items.':''}</div>`;
+}
+
+/* ---------- today ---------- */
+let PLAN=[];
+function renderToday(){
+  const day=PLAN[S.day];const {slots,tot,t}=scaled(day);
+  $('todaySub').innerHTML=`Day ${day.i+1} of 21 · ${esc(fmt(day.dt,{weekday:'long',day:'numeric',month:'long'}))}${day.veg?' · <b>Veg day</b>':''} · <button type="button" class="linkish" data-open="settings">Plan starts ${esc(fmt(parse(S.start)))}, ${t.w} kg</button>`;
+  $('strip').innerHTML=PLAN.map(x=>`<button type="button" data-day="${x.i}" aria-pressed="${x.i===S.day}" aria-label="Day ${x.i+1}, ${esc(fmt(x.dt,{weekday:'long',day:'numeric',month:'long'}))}${x.veg?', veg day':''}"><small>${esc(fmt(x.dt,{weekday:'short'}))}</small><b>${x.dt.getDate()}</b>${x.veg?'<span class="vg">Veg</span>':`<small>Day ${x.i+1}</small>`}</button>`).join('');
+  $('meals').innerHTML=ORDER.map(s=>{
+    const xs=slots[s];
+    const body=xs.length?xs.map(x=>`<div class="item"><div class="art" style="background:var(${x.tint});width:40px;height:40px;border-radius:12px">${ic(x.icon)}</div><div style="flex:1"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${vm(x)}<button type="button" class="nm" data-dish="${x.id}">${esc(x.n)}</button>${x.mul>1?`<span class="port">×${x.mul} portion</span>`:''}${x.side?'<span class="muted small">side</span>':''}</div><div class="mx" style="margin-top:6px"><span class="pp">${x.p} g protein</span><span>${x.c} g carbs</span><span>${x.f} g fat</span></div></div></div>`).join(''):`<p class="muted">Nothing you can cook for this meal yet. <a href="#kitchen">Pick more ingredients</a>, such as eggs, paneer or curd.</p>`;
+    return `<div class="meal"><div class="mi">${ic(SICON[s])}</div><div><div class="mtop"><h3>${SLOT[s]}</h3><span class="when">${WHEN[s]}</span><button type="button" data-shuf="${s}" ${xs.length?'':'disabled'}>${ic('shuffle')}Swap</button></div>${body}</div></div>`;
+  }).join('');
+  $('pBig').textContent=`${tot.p} g`;
+  $('pSub').textContent=`protein of ${t.p} g target · ${tot.k} kcal`;
+  const rows=[['Protein',tot.p,t.p,'g',1],['Carbs',tot.c,t.c,'g',0],['Fat',tot.f,t.f,'g',0],['Calories',tot.k,t.k,'',0]];
+  $('bars').innerHTML=rows.map(([l,v,g,u,pr])=>{const pct=Math.min(100,v/g*100);const cls=pr?(v>=g*0.95?'good':''):(v>g*1.3?'over':'');return `<div class="bar2"><div class="lab"><span>${l}</span><span>${v} / ${g}${u}</span></div><div class="trk"><div class="fill ${cls}" style="width:${pct.toFixed(0)}%"></div></div></div>`}).join('');
+  $('sumNote').innerHTML=tot.p<t.p*0.9?`<div class="note">Short on protein: add a whey shake, extra egg whites or a bigger chicken or paneer portion.</div>`:tot.c>t.c*1.3?`<div class="note">Carbs are a bit high today: skip the fruit or the peanuts.</div>`:'';
+  const cur=$('strip').querySelector('[aria-pressed=true]');cur&&cur.scrollIntoView({block:'nearest',inline:'center'});
+}
+function renderDays(){
+  $('dgrid').innerHTML=PLAN.map(day=>`<button type="button" class="dcard${day.i===S.day?' cur':''}" data-day="${day.i}" data-go="today"><div class="dt"><b>Day ${day.i+1}</b><span class="muted">${esc(fmt(day.dt))}</span>${day.veg?'<span class="vtag"><span class="vm"></span>Veg</span>':''}</div><ul>${ORDER.map(s=>`<li>${ic(SICON[s])}<span>${day.slots[s].map(x=>esc(x.n)).join(' + ')||'<span class="muted">—</span>'}</span></li>`).join('')}</ul></button>`).join('');
+}
+function renderTargets(){
+  const t=targets();
+  $('tstats').innerHTML=[[t.p+' g','Protein',`About ${Math.max(3,Math.round(t.p/30))} palm-sized portions of chicken, fish or paneer`],[t.c+' g','Carbs','Mostly from vegetables and one fruit'],[t.f+' g','Fat','Cooking oil, ghee, nuts, coconut, egg yolk'],[t.k,'Calories','Rough target for steady fat loss']].map(([v,l,s])=>`<div class="gcard"><b class="big">${v}</b><b>${l}</b><div class="small muted">${s}</div></div>`).join('');
+}
+
+/* ---------- dialog ---------- */
+const dlg=$('dlg');
+function openDish(id){
+  const x=DISH[id];const ms=miss(x);
+  const steps=x.how.split(/(?<=\.)\s+/).filter(Boolean);
+  $('dlgB').innerHTML=`<button type="button" class="x" data-close aria-label="Close">${ic('x')}</button>
+  <div class="head"><div class="art" style="background:var(${x.tint})">${ic(x.icon)}</div><div><h2 id="dlgT">${esc(x.n)}</h2><div class="meta">${vm(x)}<span>${isVeg(x)?'Veg':'Non-veg'}</span>·<span>${STY[x.s]}</span>·<span>${x.m.split('').map(s=>SLOT[s]).join(', ')}</span></div></div></div>
+  <div class="mx"><span class="pp">${x.p} g protein</span><span>${x.c} g carbs</span><span>${x.f} g fat</span><span>${x.k} kcal</span></div>
+  <h3 style="margin-top:18px">You need</h3>
+  <div class="need" style="margin-top:8px">${x.need.map(i=>`<span class="${have.has(i)?'':'miss'}">${have.has(i)?'':'Missing: '}${esc(NAME[i])}</span>`).join('')}${x.opt.map(i=>`<span>${esc(NAME[i])} (optional)</span>`).join('')}</div>
+  ${ms.length?`<p class="small" style="color:var(--chil);margin-top:8px">Buy ${ms.map(i=>esc(NAME[i])).join(' and ')} to cook this.</p>`:''}
+  <h3 style="margin-top:18px">How to make it</h3>
+  <ol>${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+  <p class="small muted">Figures are rough, for one serving. Basic masalas and 1–2 tsp oil or ghee are assumed.</p>`;
+  dlg.showModal();
+}
+function openSettings(){
+  $('dlgB').innerHTML=`<button type="button" class="x" data-close aria-label="Close">${ic('x')}</button>
+  <h2 id="dlgT">Plan settings</h2>
+  <p class="muted">These shape your day plan and portion sizes. They're saved on this device.</p>
+  <label for="sStart">Plan start date</label><input type="date" id="sStart" value="${esc(S.start)}">
+  <label for="sW">Your weight in kg</label><input type="number" id="sW" min="35" max="200" step="1" inputmode="numeric" value="${esc(S.w)}">
+  <div class="row"><button type="button" data-close style="background:var(--leaf);color:#fff;border-color:var(--leaf)">Done</button><button type="button" id="restart">Start the plan today</button></div>`;
+  dlg.showModal();
+}
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
+dlg.addEventListener('change',e=>{
+  if(e.target.id==='sStart'&&e.target.value){S.start=e.target.value;S.shuf={};S.day=0;refreshPlan()}
+});
+dlg.addEventListener('input',e=>{if(e.target.id==='sW'){S.w=+e.target.value||75;$('w2').value=S.w;renderTargets();renderToday();save()}});
+dlg.addEventListener('click',e=>{if(e.target.id==='restart'){S.start=ymd(new Date());S.shuf={};S.day=0;$('sStart').value=S.start;refreshPlan()}});
+
+/* ---------- routing ---------- */
+const VIEWS=['kitchen','today','days','guide'];
+let view='kitchen';
+function route(){
+  if(dlg.open)dlg.close();
+  const h=location.hash.slice(1);
+  const v=VIEWS.includes(h)?h:h.startsWith('g-')?'guide':'kitchen';
+  view=v;
+  VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n===v));
+  document.querySelectorAll('[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(h.startsWith('g-')){const el=$(h);el&&el.scrollIntoView()}else window.scrollTo(0,0);
+  if(v==='today')renderToday();
+  fabIO();
+}
+function refreshPlan(){PLAN=buildPlan();S.day=Math.max(0,Math.min(20,S.day|0));renderToday();renderDays();save()}
+function all(){renderPantry();renderFilters();renderDishes();refreshPlan();renderTargets()}
+
+/* floating "see dishes" button on phones */
+let io;
+function fabIO(){
+  const fab=$('fab');
+  if(!('IntersectionObserver' in window)){fab.classList.toggle('show',view==='kitchen');return}
+  if(!io){io=new IntersectionObserver(es=>{const vis=es.some(e=>e.isIntersecting);fab.classList.toggle('show',view==='kitchen'&&!vis)});io.observe($('dishes'))}
+  if(view!=='kitchen')fab.classList.remove('show');
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a[data-g]');if(!b||b.closest('dialog'))return;
+  const ds=b.dataset;
+  if(ds.i){const i=ds.i;have.has(i)?have.delete(i):have.add(i);S.shuf={};renderPantry();renderDishes();refreshPlan();const nb=document.querySelector(`[data-i="${i}"]`);nb&&nb.focus();return}
+  if(ds.cat){const ids=ING.filter(i=>i[2]===ds.cat).map(i=>i[0]);const full=ids.every(i=>have.has(i));ids.forEach(i=>full?have.delete(i):have.add(i));S.shuf={};renderPantry();renderDishes();refreshPlan();return}
+  if(ds.preset){const p=ds.preset;have=new Set(p==='home'?HOME:p==='veg'?HOME.filter(i=>!NV.has(i)).concat(['tofu','soya']):p==='all'?ING.map(i=>i[0]):[]);S.shuf={};if(p==='veg')S.veg=true;else S.veg=false;renderPantry();renderFilters();renderDishes();refreshPlan();return}
+  if(ds.meal){S.meal=ds.meal;renderFilters();renderDishes();save();return}
+  if(ds.style){S.style=ds.style;renderFilters();renderDishes();save();return}
+  if(ds.tog){S[ds.tog]=!S[ds.tog];renderFilters();renderDishes();save();return}
+  if(ds.dish){openDish(+ds.dish);return}
+  if(ds.shuf){const k=S.day+ds.shuf;S.shuf[k]=(S.shuf[k]||0)+1;PLAN=buildPlan();renderToday();renderDays();save();return}
+  if(ds.day){S.day=+ds.day;save();renderDays();if(ds.go){location.hash='today'}else renderToday();return}
+  if(ds.open==='settings'||b.id==='gear'){openSettings();return}
+  if(b.id==='fab'){$('dishes').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
+});
+$('ingq').addEventListener('input',renderPantry);
+$('q').addEventListener('input',e=>{S.q=e.target.value;renderDishes();save()});
+$('w2').addEventListener('input',e=>{S.w=+e.target.value||75;renderTargets();renderToday();save()});
+addEventListener('hashchange',route);
+addEventListener('claude:export',e=>e.detail.setRows('#dlist',DISH.map(x=>({Dish:x.n,Meals:x.m.split('').map(s=>SLOT[s]).join(', '),Style:STY[x.s],Type:isVeg(x)?'Veg':'Non-veg',Needs:x.need.map(i=>NAME[i]).join(', '),Optional:x.opt.map(i=>NAME[i]).join(', '),Protein:x.p,Carbs:x.c,Fat:x.f,Calories:x.k,'Can cook':can(x)?'Yes':'No',Method:x.how}))));
+
+const boot=()=>{$('q').value=S.q;$('w2').value=S.w;all();route()};
+hot?.ready?hot.ready(boot):boot();
+
+/* offline support when hosted on its own site */
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
